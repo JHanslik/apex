@@ -1,0 +1,389 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----------------------------------------------------------------------------
+   Design tokens — RGB triplets so Tailwind can do `bg-accent/20`.
+   The accent pair swaps with the ride style (data-style on <html>).
+---------------------------------------------------------------------------- */
+:root {
+  --bg: 6 8 13;
+  --panel: 13 17 27;
+  --ink: 235 240 250;
+  --muted: 138 147 168;
+
+  /* SPORT default */
+  --accent: 255 45 85;
+  --accent-2: 255 122 24;
+}
+:root[data-style="SCENIC"] {
+  --accent: 255 170 51;
+  --accent-2: 255 214 102;
+}
+:root[data-style="CHILL"] {
+  --accent: 46 230 200;
+  --accent-2: 64 186 255;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+}
+
+::selection {
+  background: rgb(var(--accent) / 0.4);
+}
+
+/* Subtle custom scrollbars for panel content */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.16);
+  border-radius: 99px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ----------------------------------------------------------------------------
+   Glass panels
+---------------------------------------------------------------------------- */
+.glass {
+  background: linear-gradient(
+    160deg,
+    rgb(var(--panel) / 0.86),
+    rgb(var(--panel) / 0.62)
+  );
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+/* Animated accent edge used on the cockpit card */
+.accent-edge {
+  position: relative;
+}
+.accent-edge::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--edge-angle, 0deg),
+    transparent 0%,
+    rgb(var(--accent) / 0.9) 12%,
+    transparent 28%,
+    transparent 55%,
+    rgb(var(--accent-2) / 0.6) 68%,
+    transparent 82%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: edge-spin 7s linear infinite;
+  pointer-events: none;
+}
+@property --edge-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes edge-spin {
+  to {
+    --edge-angle: 360deg;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Leaflet overrides — night cockpit
+---------------------------------------------------------------------------- */
+.leaflet-container {
+  background: #04050a;
+  font-family: inherit;
+  outline: none;
+}
+.leaflet-control-attribution {
+  background: rgb(var(--panel) / 0.7) !important;
+  color: rgb(var(--muted) / 0.9) !important;
+  font-size: 9px !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-radius: 6px 0 0 0;
+}
+.leaflet-control-attribution a {
+  color: rgb(var(--muted)) !important;
+}
+
+/* Pulsing dashed search ring during generation */
+.search-ring {
+  animation:
+    ring-pulse 2.6s ease-in-out infinite,
+    ring-dash 18s linear infinite;
+}
+@keyframes ring-pulse {
+  0%,
+  100% {
+    stroke-opacity: 0.55;
+  }
+  50% {
+    stroke-opacity: 0.15;
+  }
+}
+@keyframes ring-dash {
+  to {
+    stroke-dashoffset: -480;
+  }
+}
+
+/* Candidate ghosts + winner glow */
+.ghost-line {
+  transition: stroke-opacity 0.9s ease;
+}
+.route-glow {
+  filter: blur(7px);
+}
+.route-main {
+  filter: drop-shadow(0 0 6px rgb(var(--accent) / 0.8));
+}
+
+/* Comet riding the winning loop */
+.comet-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fff, rgb(var(--accent)) 58%);
+  box-shadow:
+    0 0 10px 3px rgb(var(--accent) / 0.95),
+    0 0 32px 10px rgb(var(--accent) / 0.45);
+}
+
+/* Start pin: pulsing beacon */
+.start-pin {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+.start-pin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(var(--accent));
+  border: 2px solid #fff;
+  box-shadow: 0 0 14px 2px rgb(var(--accent) / 0.9);
+}
+.start-pin::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--accent) / 0.7);
+  animation: pin-pulse 1.9s ease-out infinite;
+}
+@keyframes pin-pulse {
+  0% {
+    transform: scale(0.35);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+
+/* Numbered waypoint badges */
+.wp-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgb(var(--bg) / 0.92);
+  border: 1.5px solid rgb(var(--accent));
+  color: rgb(var(--ink));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgb(var(--accent) / 0.5);
+  transform: rotate(45deg);
+}
+.wp-badge > span {
+  transform: rotate(-45deg);
+}
+
+/* ----------------------------------------------------------------------------
+   Controls
+---------------------------------------------------------------------------- */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(
+      90deg,
+      rgb(var(--accent)),
+      rgb(var(--accent-2)) var(--fill, 50%),
+      rgb(255 255 255 / 0.12) var(--fill, 50%)
+    );
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -7px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid rgb(var(--accent));
+  box-shadow: 0 0 12px rgb(var(--accent) / 0.8);
+}
+input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.12);
+}
+input[type="range"]::-moz-range-progress {
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent-2)));
+}
+input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid rgb(var(--accent));
+  box-shadow: 0 0 12px rgb(var(--accent) / 0.8);
+}
+
+/* LANCER button shine sweep */
+.btn-launch {
+  position: relative;
+  overflow: hidden;
+}
+.btn-launch::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -80%;
+  width: 50%;
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgb(255 255 255 / 0.45),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.7s ease;
+}
+.btn-launch:hover::after {
+  left: 130%;
+}
+
+/* ----------------------------------------------------------------------------
+   Motion
+---------------------------------------------------------------------------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-fade-up {
+  animation: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.anim-slide-right {
+  animation: slide-in-right 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes feed-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.feed-line {
+  animation: feed-in 0.3s ease both;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+.anim-blink {
+  animation: blink 1.1s steps(2) infinite;
+}
+
+/* Map cinematic tilt — engaged while generating (interactions disabled then) */
+.map-tilt {
+  transition: transform 1.5s cubic-bezier(0.22, 0.8, 0.24, 1), filter 1.5s ease;
+}
+.map-tilt[data-tilt="on"] {
+  transform: rotateX(13deg) scale(1.07);
+  filter: brightness(0.92) saturate(1.15);
+}
+
+/* Vignette + top fade over the map — pure mood, never intercepts the mouse */
+.vignette {
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 42%, transparent 55%, rgb(0 0 0 / 0.5) 100%),
+    linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 18%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-tilt[data-tilt="on"] {
+    transform: none;
+  }
+  .accent-edge::before,
+  .search-ring,
+  .start-pin::after,
+  .anim-blink {
+    animation: none !important;
+  }
+}
